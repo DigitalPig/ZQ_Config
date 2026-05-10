@@ -164,7 +164,6 @@ return {
         },
         ft = { 'markdown', 'Avante', 'copilot-chat', 'opencode_output' },
       },
-      'saghen/blink.cmp',
       'folke/snacks.nvim',
     },
   },
@@ -298,6 +297,14 @@ return {
       mode = { "n", "v" },
     },
   },
+},
+
+  -- AMP code
+  {
+  "sourcegraph/amp.nvim",
+  branch = "main", 
+  lazy = false,
+  opts = { auto_start = true, log_level = "info" },
 },
   -- Avante (AI-powered coding assistant)
   {
