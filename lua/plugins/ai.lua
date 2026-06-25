@@ -152,6 +152,21 @@ return {
     config = function()
       require("opencode").setup({
         preferred_completion = 'nvim-cmp',
+        ui = {
+          -- Neovim 0.12 bug: treesitter markdown crashes on fenced code blocks
+          enable_treesitter_markdown = false,
+          input = {
+            text = { wrap = true },
+          },
+        },
+        keymap = {
+          input_window = {
+            ['<cr>']   = { 'submit_input_prompt', mode = { 'n', 'i' }, desc = 'Submit prompt' },
+            ['<S-cr>'] = { function()
+              vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<CR>', true, true, true), 'n', false)
+            end, mode = { 'i' }, desc = 'New line' },
+          },
+        },
       })
     end,
     dependencies = {
@@ -314,7 +329,16 @@ return {
     version = false,
     opts = {
       provider = "claude",
-      auto_suggestions_provider = "claude",
+      auto_suggestions_provider = "claude-haiku",
+      providers = {
+        claude = {
+          model = "claude-sonnet-4-6",
+        },
+        ["claude-haiku"] = {
+          __inherited_from = "claude",
+          model = "claude-haiku-4-5-20251001",
+        },
+      },
       acp_providers = {
         ["gemini-cli"] = {
           command = "gemini",
@@ -324,17 +348,25 @@ return {
             GEMINI_API_KEY = os.getenv("GEMINI_API_KEY"),
           },
         },
-    ["claude-code"] = {
+        ["claude-code"] = {
           command = "npx",
           args = { "acp-claude-code" },
           env = {
             NODE_NO_WARNINGS = "1",
             ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY"),
-            ACP_PATH_TO_CLAUDE_CODE_EXECUTABLE="/home/linuxbrew/.linuxbrew/bin/claude",
-            ACP_PERMISSION_MODE="acceptEdits"
+            ACP_PATH_TO_CLAUDE_CODE_EXECUTABLE = vim.fn.exepath("claude"),
+            ACP_PERMISSION_MODE = "acceptEdits",
           },
         },
-  },
+        ["pi"] = {
+          command = "npx",
+          args = { "-y", "pi-acp" },
+          env = {
+            NODE_NO_WARNINGS = "1",
+            PI_ACP_ENABLE_EMBEDDED_CONTEXT = "true",
+          },
+        },
+      },
       behaviour = {
         auto_suggestions = false,
         auto_set_highlight_group = true,
