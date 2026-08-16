@@ -179,8 +179,8 @@ fi
 
 
 
-. "$HOME/.cargo/env"
-export PATH=/home/digitalpig/.pixi/bin:$PATH
+#. "$HOME/.cargo/env"
+#export PATH=/home/digitalpig/.pixi/bin:$PATH
 
 
 eval "$(direnv hook zsh)"

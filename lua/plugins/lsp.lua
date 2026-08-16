@@ -31,22 +31,6 @@ return {
         return original_buf_attach(bufnr, client_id)
       end
 
-      -- Workaround for claudecode.nvim + LSP buffer detachment race condition
-      -- Error: "attempt to index local 'buf_state' (a nil value)" in _changetracking.lua
-      -- This wraps buf_detach_client to safely handle cases where buf_state is nil
-      local original_buf_detach = vim.lsp.buf_detach_client
-      vim.lsp.buf_detach_client = function(bufnr, client_id)
-        -- Use pcall to catch and suppress the nil buf_state error
-        local ok, err = pcall(original_buf_detach, bufnr, client_id)
-        if not ok then
-          -- Only warn if it's not the known buf_state nil error
-          if err and not string.match(tostring(err), "buf_state") then
-            vim.notify("LSP detach warning: " .. tostring(err), vim.log.levels.WARN)
-          end
-        end
-        return ok
-      end
-
       -- Comprehensive fix for Neovim 0.11.x LSP change tracking race condition errors
       -- This patches the _changetracking module to handle various sync errors gracefully
       local ok_ct, changetracking = pcall(require, "vim.lsp._changetracking")

@@ -17,10 +17,27 @@ return {
     event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
+      local function codex_status()
+        local codex = package.loaded["codex"]
+        return codex and codex.statusline() or ""
+      end
+
       require("lualine").setup({
         options = {
           theme = "tokyonight",
           globalstatus = true,
+        },
+        sections = {
+          lualine_c = {
+            "filename",
+            {
+              codex_status,
+              cond = function()
+                return codex_status() ~= ""
+              end,
+              icon = "",
+            },
+          },
         },
       })
     end,
@@ -60,6 +77,9 @@ return {
         },
         scope = {
           enabled = true,
+        },
+        exclude = {
+          filetypes = { "codex" },
         },
       })
     end,

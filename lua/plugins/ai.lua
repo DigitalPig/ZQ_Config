@@ -81,70 +81,66 @@ return {
     end,
   },
 
-  -- Claude Code companion
+  -- Codex CLI integration
   {
-    "coder/claudecode.nvim",
-    dependencies = { "folke/snacks.nvim" },
-    config = true,
-    opts ={
-      focus_after_send = true,
-      open_in_current_tab = false,
-      terminal = {
-        split_width_percentage = 0.40
-      }
-    },
+    "kkrampis/codex.nvim",
+    lazy = true,
+    cmd = { "Codex", "CodexToggle" },
     keys = {
-      { "<leader>c", nil, desc = "AI/Claude Code" },
-      { "<leader>cc", "<cmd>ClaudeCode<cr>", desc = "Toggle Claude" },
-      { "<leader>cf", "<cmd>ClaudeCodeFocus<cr>", desc = "Focus Claude" },
-      { "<leader>cr", "<cmd>ClaudeCode --resume<cr>", desc = "Resume Claude" },
-      { "<leader>cC", "<cmd>ClaudeCode --continue<cr>", desc = "Continue Claude" },
-      { "<leader>cm", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
-      { "<leader>cb", "<cmd>ClaudeCodeAdd %<cr>", desc = "Add current buffer" },
-      { "<leader>cs", "<cmd>ClaudeCodeSend<cr>", mode = "v", desc = "Send to Claude" },
       {
-        "<leader>cs",
-        "<cmd>ClaudeCodeTreeAdd<cr>",
-        desc = "Add file",
-        ft = { "NvimTree", "neo-tree", "oil", "minifiles" },
+        "<leader>cc",
+        function()
+          require("codex").toggle()
+        end,
+        desc = "Toggle Codex side panel",
+        mode = { "n", "t" },
       },
-      -- Diff management
-      { "<leader>ca", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Accept diff" },
-      { "<leader>cd", "<cmd>ClaudeCodeDiffDeny<cr>", desc = "Deny diff" },
+    },
+    init = function()
+      local group = vim.api.nvim_create_augroup("CodexBufferUI", { clear = true })
+      vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        pattern = "codex",
+        callback = function(event)
+          vim.b[event.buf].miniindentscope_disable = true
+        end,
+      })
+    end,
+    opts = {
+      keymaps = {
+        toggle = nil,
+        quit = "<C-q>",
+      },
+      border = "rounded",
+      width = 0.4,
+      height = 0.8,
+      model = nil,
+      autoinstall = true,
+      panel = true,
+      use_buffer = false,
     },
   },
 
-  -- companion plugin with claude code 
+  -- OMP coding agent
   {
-  "pittcat/claude-fzf.nvim",
-  dependencies = {
-    "ibhagwan/fzf-lua",
-    "coder/claudecode.nvim"
-  },
-  opts = {
-    auto_context = true,
-    batch_size = 10,
-    -- 可选：配置键位映射（默认为空，不会占用任何按键）
-    keymaps = {
-      files = "<leader>cf",
-      grep = "<leader>cg", 
-      buffers = "<leader>cb",
-      git_files = "<leader>cgf",
-      directory_files = "<leader>cd",
+    "l3aro/omp.nvim",
+    version = "*", -- Latest stable release
+    -- Disable the default <leader>oa maps; init runs before the plugin loads.
+    init = function()
+      vim.g.omp_nvim_no_keymaps = true
+    end,
+    keys = {
+      { "<leader>om", "<Cmd>OmpAsk<CR>", desc = "omp: ask" },
+      {
+        "<leader>om",
+        function()
+          require("omp_nvim").ask()
+        end,
+        mode = "x",
+        desc = "omp: ask selection",
+      },
     },
   },
-  cmd = { "ClaudeFzf", "ClaudeFzfFiles", "ClaudeFzfGrep", "ClaudeFzfBuffers", "ClaudeFzfGitFiles", "ClaudeFzfDirectory" },
-  -- 或者使用 lazy.nvim 的 keys 配置（二选一）
-  },
-
-{
-  'pittcat/claude-fzf-history.nvim',
-  dependencies = { 'ibhagwan/fzf-lua' },
-  config = function()
-    require('claude-fzf-history').setup()
-  end,
-  cmd = { 'ClaudeHistory', 'ClaudeHistoryDebug' },
-},
 
   -- OpenCode.nvim (AI coding assistant)
   {
@@ -183,6 +179,12 @@ return {
     },
   },
 
+  -- Render markdown (used by CodeCompanion chat buffers, markdown files, etc.)
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    ft = { "markdown", "codecompanion" },
+  },
+
   -- Code Companion (AI assistant)
   {
     "olimorris/codecompanion.nvim",
@@ -192,27 +194,73 @@ return {
       "hrsh7th/nvim-cmp",
       "nvim-telescope/telescope.nvim",
     },
+    keys = {
+      { "<leader>a", "", desc = "AI/CodeCompanion", mode = { "n", "v" } },
+      { "<leader>aa", "<cmd>CodeCompanionChat Toggle<cr>", desc = "Toggle chat", mode = { "n", "v" } },
+      { "<leader>ac", "<cmd>CodeCompanionActions<cr>", desc = "Action palette", mode = { "n", "v" } },
+      { "<leader>ai", "<cmd>CodeCompanion<cr>", desc = "Inline prompt", mode = { "n", "v" } },
+      { "<leader>ax", "<cmd>CodeCompanionChat Add<cr>", desc = "Add selection to chat", mode = "v" },
+      { "<leader>ae", "<cmd>CodeCompanion /explain<cr>", desc = "Explain code", mode = "v" },
+      { "<leader>af", "<cmd>CodeCompanion /fix<cr>", desc = "Fix code", mode = "v" },
+      { "<leader>at", "<cmd>CodeCompanion /tests<cr>", desc = "Generate tests", mode = "v" },
+      -- ACP agents
+      { "<leader>ao", "<cmd>CodeCompanionChat adapter=opencode<cr>", desc = "Chat: OpenCode (ACP)" },
+      -- MCP
+      { "<leader>am", "<cmd>MCPHub<cr>", desc = "Open MCP Hub" },
+    },
     config = function()
+      -- MCP servers are provided via mcphub.nvim's `codecompanion` extension
+      -- (see the mcphub spec below), so no native `mcp` config is needed here.
       require("codecompanion").setup({
-        strategies = {
+        interactions = {
           chat = {
-            adapter = "anthropic",
+            adapter = {
+              name = "openrouter",
+              model = "anthropic/claude-sonnet-4.5",
+            },
           },
           inline = {
-            adapter = "anthropic",
+            adapter = {
+              name = "openrouter",
+              model = "anthropic/claude-sonnet-4.5",
+            },
           },
-          agent = {
-            adapter = "anthropic",
+          cmd = {
+            adapter = {
+              name = "openrouter",
+              model = "openai/gpt-4.1-mini",
+            },
           },
         },
         adapters = {
           http = {
-            anthropic = function()
-              return require("codecompanion.adapters").extend("anthropic", {
+            -- Default to OpenRouter for everything. Switch models on the fly in
+            -- the chat buffer (the adapter auto-fetches OpenRouter's model list).
+            -- Useful slugs: anthropic/claude-sonnet-4.5, anthropic/claude-opus-4.1,
+            -- openai/gpt-4.1, openai/gpt-4.1-mini, deepseek/deepseek-chat,
+            -- deepseek/deepseek-r1
+            openrouter = function()
+              return require("codecompanion.adapters").extend("openai_compatible", {
                 env = {
-                  api_key = "ANTHROPIC_API_KEY",
+                  url = "https://openrouter.ai/api",
+                  api_key = "OPENROUTER_API_KEY",
+                  chat_url = "/v1/chat/completions",
+                  models_endpoint = "/v1/models",
+                },
+                schema = {
+                  model = {
+                    default = "anthropic/claude-sonnet-4.5",
+                  },
                 },
               })
+            end,
+          },
+          -- ACP agents: open with `:CodeCompanionChat adapter=opencode` or
+          -- via the <leader>ao keymap.
+          acp = {
+            -- OpenCode CLI (`/usr/bin/opencode`) works out of the box.
+            opencode = function()
+              return require("codecompanion.adapters").extend("opencode", {})
             end,
           },
         },
@@ -233,14 +281,10 @@ return {
         local hub = require("mcphub").get_hub_instance()
         return hub and hub:get_active_servers_prompt() or ""
         end,
-    -- Using function prevents requiring mcphub before it's loaded
-    custom_tools = function()
-        return {
-            require("mcphub.extensions.avante").mcp_tool(),
-        }
-    end,
     extensions = {
-        avante = {
+        codecompanion = {
+            show_result_in_chat = true, -- show MCP tool results in the chat buffer
+            make_vars = true,           -- make MCP resources available as #variables
             make_slash_commands = true, -- make /slash commands from MCP server prompts
         }
     }
@@ -317,134 +361,8 @@ return {
   -- AMP code
   {
   "sourcegraph/amp.nvim",
-  branch = "main", 
+  branch = "main",
   lazy = false,
   opts = { auto_start = true, log_level = "info" },
 },
-  -- Avante (AI-powered coding assistant)
-  {
-    "yetone/avante.nvim",
-    event = "VeryLazy",
-    lazy = false,
-    version = false,
-    opts = {
-      provider = "claude",
-      auto_suggestions_provider = "claude-haiku",
-      providers = {
-        claude = {
-          model = "claude-sonnet-4-6",
-        },
-        ["claude-haiku"] = {
-          __inherited_from = "claude",
-          model = "claude-haiku-4-5-20251001",
-        },
-      },
-      acp_providers = {
-        ["gemini-cli"] = {
-          command = "gemini",
-          args = { "--experimental-acp" },
-          env = {
-            NODE_NO_WARNINGS = "1",
-            GEMINI_API_KEY = os.getenv("GEMINI_API_KEY"),
-          },
-        },
-        ["claude-code"] = {
-          command = "npx",
-          args = { "acp-claude-code" },
-          env = {
-            NODE_NO_WARNINGS = "1",
-            ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY"),
-            ACP_PATH_TO_CLAUDE_CODE_EXECUTABLE = vim.fn.exepath("claude"),
-            ACP_PERMISSION_MODE = "acceptEdits",
-          },
-        },
-        ["pi"] = {
-          command = "npx",
-          args = { "-y", "pi-acp" },
-          env = {
-            NODE_NO_WARNINGS = "1",
-            PI_ACP_ENABLE_EMBEDDED_CONTEXT = "true",
-          },
-        },
-      },
-      behaviour = {
-        auto_suggestions = false,
-        auto_set_highlight_group = true,
-        auto_set_keymaps = true,
-        auto_apply_diff_after_generation = false,
-        support_paste_from_clipboard = false,
-      },
-      mappings = {
-        diff = {
-          ours = "co",
-          theirs = "ct",
-          all_theirs = "ca",
-          both = "cb",
-          cursor = "cc",
-          next = "]x",
-          prev = "[x",
-        },
-        suggestion = {
-          accept = "<M-l>",
-          next = "<M-]>",
-          prev = "<M-[>",
-          dismiss = "<C-]>",
-        },
-        jump = {
-          next = "]]",
-          prev = "[[",
-        },
-        submit = {
-          normal = "<CR>",
-          insert = "<C-s>",
-        },
-      },
-      hints = { enabled = true },
-      windows = {
-        position = "right",
-        wrap = true,
-        width = 30,
-        sidebar_header = {
-          align = "center",
-          rounded = true,
-        },
-      },
-      highlights = {
-        diff = {
-          current = "DiffText",
-          incoming = "DiffAdd",
-        },
-      },
-    },
-    build = "make",
-    dependencies = {
-      "nvim-treesitter/nvim-treesitter",
-      "stevearc/dressing.nvim",
-      "nvim-lua/plenary.nvim",
-      "MunifTanjim/nui.nvim",
-      "nvim-tree/nvim-web-devicons",
-      "zbirenbaum/copilot.lua",
-      {
-        "HakonHarnes/img-clip.nvim",
-        event = "VeryLazy",
-        opts = {
-          default = {
-            embed_image_as_base64 = false,
-            prompt_for_file_name = false,
-            drag_and_drop = {
-              insert_mode = true,
-            },
-            use_absolute_path = true,
-          },
-        },
-      },
-      {
-        "MeanderingProgrammer/render-markdown.nvim",
-        opts = {
-          file_types = { "markdown", "Avante" },
-        },
-        ft = { "markdown", "Avante" },
-      },
-    },
-  },
 }
