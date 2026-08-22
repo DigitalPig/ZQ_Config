@@ -119,9 +119,25 @@ return {
         lazygit:toggle()
       end
 
+      local jjui = Terminal:new({
+        cmd = "jjui",
+        hidden = true,
+        direction = "float",
+        float_opts = {
+          border = "curved",
+        },
+      })
+
+      function _jjui_toggle()
+        jjui:toggle()
+      end
+
       -- Lazygit keymap
       vim.keymap.set("n", "<leader>lg", "<cmd>lua _lazygit_toggle()<CR>", 
         { noremap = true, silent = true, desc = "Toggle Lazygit" })
+
+      vim.keymap.set("n", "<leader>jj", "<cmd>lua _jjui_toggle()<CR>",
+        { noremap = true, silent = true, desc = "Toggle jjui" })
 
     end,
   },

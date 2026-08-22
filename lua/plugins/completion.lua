@@ -11,7 +11,6 @@ return {
       "saadparwaiz1/cmp_luasnip",
       "L3MON4D3/LuaSnip",
       "rafamadriz/friendly-snippets",
-      "zbirenbaum/copilot-cmp", -- Added for Copilot integration
       --"kristijanhusak/vim-dadbod-completion", -- Added for database completion
     },
     config = function()
@@ -60,7 +59,6 @@ return {
           end, { "i", "s" }),
         }),
         sources = {
-          { name = "copilot" }, -- Prioritize Copilot suggestions
           { name = "nvim_lsp" },
           { name = "luasnip" },
           { name = "latex_symbols" },

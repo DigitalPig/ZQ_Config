@@ -1,24 +1,17 @@
 return {
-  -- Pi coding agent (local plugin)
+  -- Pi coding agent bridge
   {
-    dir = vim.fn.expand("~/Codes/pi-neovim"),
-    name = "pi-neovim",
+    "carderne/pi-nvim",
     config = function()
-      require("pi").setup({
-        terminal = {
-          position  = "right",
-          width_pct = 0.38,
-        },
+      require("pi-nvim").setup({
+        set_default_keymaps = false,
       })
+      vim.keymap.set("n", "<leader>pp", ":Pi<CR>")
+      vim.keymap.set("n", "<leader>pf", ":PiSendFile<CR>")
+      vim.keymap.set("v", "<leader>ps", ":PiSendSelection<CR>")
+      vim.keymap.set("n", "<leader>pb", ":PiSendBuffer<CR>")
+      vim.keymap.set("n", "<leader>pi", ":PiPing<CR>")
     end,
-    keys = {
-      { "<leader>pit", "<cmd>Pi<cr>",         desc = "Pi: toggle",        mode = { "n", "t" } },
-      { "<leader>pif", "<cmd>PiFocus<cr>",    desc = "Pi: focus",         mode = { "n", "t" } },
-      { "<leader>pir", "<cmd>PiResume<cr>",   desc = "Pi: resume session"                     },
-      { "<leader>pic", "<cmd>PiContinue<cr>", desc = "Pi: continue last"                      },
-      { "<leader>pid", "<cmd>PiDiff<cr>",     desc = "Pi: show diff"                          },
-      { "<leader>pis", "<cmd>PiStatus<cr>",   desc = "Pi: status"                             },
-    },
   },
   -- GitHub Copilot
   {
@@ -69,15 +62,6 @@ return {
         copilot_node_command = 'node',
         server_opts_overrides = {},
       })
-    end,
-  },
-
-  -- Copilot completion integration
-  {
-    "zbirenbaum/copilot-cmp",
-    dependencies = { "copilot.lua" },
-    config = function()
-      require("copilot_cmp").setup()
     end,
   },
 
