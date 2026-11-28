@@ -1,13 +1,14 @@
 return {
   -- Colorscheme
   {
-    "folke/tokyonight.nvim",
+    "catppuccin/nvim",
+    name = "catppuccin",
     lazy = false,
     priority = 1000,
     config = function()
-      vim.cmd("colorscheme tokyonight-night")
+      require("catppuccin").setup({ flavour = "auto" })
+      vim.cmd("colorscheme catppuccin-nvim")
       vim.opt.fillchars:append({ vert = "┃" })
-      vim.api.nvim_set_hl(0, "WinSeparator", { fg = "#7aa2f7", bold = true })
     end,
   },
 
@@ -24,7 +25,7 @@ return {
 
       require("lualine").setup({
         options = {
-          theme = "tokyonight",
+          theme = "auto",
           globalstatus = true,
         },
         sections = {

@@ -119,6 +119,7 @@ return {
       -- Configure individual language servers
       local servers = {
         "basedpyright",
+        "ty",
         "lua_ls",
         "texlab",
       }

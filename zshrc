@@ -110,7 +110,7 @@ source $ZSH/oh-my-zsh.sh
 
 # Setup for Spark
 SPARK_HOME=/opt/spark
-export PATH=/home/digitalpig/.local/bin:/snap/bin:$SPARK_HOME/bin:/opt/zeppelin/bin:$PATH
+export PATH=/home/digitalpig/.local/bin:/home/digitalpig/.cargo/bin:$PATH
 # Spark OPTS can change
 #export SPARK_OPTS='--jars /home/digitalpig/Coding/xgboost/jvm-packages/xgboost4j-spark/target/xgboost4j-spark-0.7-jar-with-dependencies.jar' 
 export PYSPARK_PYTHON=python3
@@ -127,18 +127,6 @@ alias python="python3"
 #export MXNET_HOME=$HOME/Codes/incubator-mxnet
 #export LD_LIBRARY_PATH=$HOME/Codes/incubator-mxnet/build:/usr/lib:$LD_LIBRARY_PATH
 #export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libjemalloc.so:$LD_PRELOAD
-
-# Spark Conf
-SPARK_HOME=/opt/spark
-export PATH=$SPARK_HOME/bin:/opt/zeppelin/bin:$PATH #:/opt/gurobi/linux64/bin
-#export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64/jre
-# Spark OPTS can change
-#export SPARK_OPTS='--jars /home/digitalpig/Coding/xgboost/jvm-packages/xgboost4j-spark/target/xgboost4j-spark-0.7-jar-with-dependencies.jar --packages ai.h2o:sparkling-water-package_2.11:2.2.10' 
-export PYSPARK_PYTHON=/opt/anaconda3/bin/python
-#export PYSPARK_DRIVER_PYTHON=/opt/anaconda3/bin/jupyter
-#export PYSPARK_DRIVER_PYTHON_OPTS="console"
-export SPARK_SUBMIT_OPTIONS=$SPARK_OPTS
-
 
 autoload -U +X bashcompinit && bashcompinit
 
@@ -209,33 +197,6 @@ export AIDER_MODEL="openrouter/google/gemini-2.5-pro-preview-03-25"
 #export AIDER_EDITOR_MODEL="openrouter/anthropic/claude-3.7-sonnet"
 
 eval "$(pay-respects zsh --alias)"
-
-kimi() {
-    (
-        export ANTHROPIC_BASE_URL=https://api.moonshot.ai/anthropic
-        export ANTHROPIC_AUTH_TOKEN=$KIMI_API_KEY
-        claude "$@"
-    )
-}
-
-zai() {
-    (
-        export ANTHROPIC_BASE_URL=https://api.z.ai/api/anthropic
-        export ANTHROPIC_AUTH_TOKEN=$Z_API_KEY
-        claude "$@"
-    )
-}
-
-dseek() {
-    (
-        export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
-        export ANTHROPIC_AUTH_TOKEN=${DEEPSEEK_API_KEY}
-        export ANTHROPIC_MODEL=deepseek-chat
-        export ANTHROPIC_SMALL_FAST_MODEL=deepseek-chat
-        export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-        claude "$@"
-    )
-}
 
 # opencode
 export PATH=/home/digitalpig/.opencode/bin:/home/digitalpig/.gem/ruby/3.4.0/bin:$PATH

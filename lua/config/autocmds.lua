@@ -70,6 +70,9 @@ autocmd("FileType", {
 -- Diff view highlight overrides
 autocmd("ColorScheme", {
   callback = function()
+    if vim.o.background == "light" then
+      return
+    end
     local colors = {
       '#1a1b26', -- [1] background
       '#f7768e', -- [2] red (deletions)

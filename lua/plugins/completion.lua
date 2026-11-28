@@ -94,11 +94,9 @@ return {
               Event = "",
               Operator = "󰆕",
               TypeParameter = "󰅲",
-              Copilot = "🤖",
             }
             vim_item.kind = string.format("%s", kind_icons[vim_item.kind])
             vim_item.menu = ({
-              copilot = "[Copilot]",
               nvim_lsp = "[LSP]",
               luasnip = "[Snippet]",
               buffer = "[Buffer]",

@@ -121,8 +121,6 @@ Plug 'MeanderingProgrammer/render-markdown.nvim'
 " Optional deps
 Plug 'HakonHarnes/img-clip.nvim'
 
-" Yay, pass source=true if you want to build from source
-Plug 'yetone/avante.nvim', { 'branch': 'main', 'do': 'make' }
 " Plug 'CopilotC-Nvim/CopilotChat.nvim'
 Plug 'milanglacier/minuet-ai.nvim'
 " Plug 'olimorris/codecompanion.nvim'
@@ -871,18 +869,6 @@ require('mini.pick').setup()
 require('fzf-lua').setup()
 require('git-conflict').setup()
 require('img-clip').setup()
--- require('avante_lib').load()
-require('avante').setup({
-    provider = "openrouter",
-    vendors = {
-      openrouter = {
-        __inherited_from = 'openai',
-        endpoint = 'https://openrouter.ai/api/v1',
-        api_key_name = 'OPENROUTER_API_KEY',
-        model = 'google/gemini-2.5-pro-preview',
-      },
-    },
-})
 require('aider').setup()
 require('minuet').setup({
     cmp = {

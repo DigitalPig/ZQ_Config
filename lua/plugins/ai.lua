@@ -13,58 +13,6 @@ return {
       vim.keymap.set("n", "<leader>pi", ":PiPing<CR>")
     end,
   },
-  -- GitHub Copilot
-  {
-    "zbirenbaum/copilot.lua",
-    cmd = "Copilot",
-    event = "InsertEnter",
-    config = function()
-      require("copilot").setup({
-        panel = {
-          enabled = true,
-          auto_refresh = false,
-          keymap = {
-            jump_prev = "[[",
-            jump_next = "]]",
-            accept = "<CR>",
-            refresh = "gr",
-            open = "<M-CR>"
-          },
-          layout = {
-            position = "bottom",
-            ratio = 0.4
-          },
-        },
-        suggestion = {
-          enabled = true,
-          auto_trigger = false,
-          debounce = 75,
-          keymap = {
-            accept = "<M-l>",
-            accept_word = false,
-            accept_line = false,
-            next = "<M-]>",
-            prev = "<M-[>",
-            dismiss = "<C-]>",
-          },
-        },
-        filetypes = {
-          yaml = false,
-          markdown = false,
-          help = false,
-          gitcommit = false,
-          gitrebase = false,
-          hgcommit = false,
-          svn = false,
-          cvs = false,
-          ["."] = false,
-        },
-        copilot_node_command = 'node',
-        server_opts_overrides = {},
-      })
-    end,
-  },
-
   -- Codex CLI integration
   {
     "kkrampis/codex.nvim",
@@ -157,7 +105,7 @@ return {
           anti_conceal = { enabled = false },
           file_types = { 'markdown', 'opencode_output' },
         },
-        ft = { 'markdown', 'Avante', 'copilot-chat', 'opencode_output' },
+        ft = { 'markdown', 'opencode_output' },
       },
       'folke/snacks.nvim',
     },
@@ -189,6 +137,9 @@ return {
       { "<leader>at", "<cmd>CodeCompanion /tests<cr>", desc = "Generate tests", mode = "v" },
       -- ACP agents
       { "<leader>ao", "<cmd>CodeCompanionChat adapter=opencode<cr>", desc = "Chat: OpenCode (ACP)" },
+      { "<leader>ad", "<cmd>CodeCompanionChat adapter=codex<cr>", desc = "Chat: Codex (ACP)" },
+      { "<leader>ap", "<cmd>CodeCompanionChat adapter=pi<cr>", desc = "Chat: Pi (ACP)" },
+      { "<leader>ag", "<cmd>CodeCompanionChat adapter=antigravity<cr>", desc = "Chat: Antigravity (ACP)" },
       -- MCP
       { "<leader>am", "<cmd>MCPHub<cr>", desc = "Open MCP Hub" },
     },
@@ -200,51 +151,63 @@ return {
           chat = {
             adapter = {
               name = "openrouter",
-              model = "anthropic/claude-sonnet-4.5",
+              model = "deepseek/deepseek-v4.1-flash-1017",
             },
           },
           inline = {
             adapter = {
               name = "openrouter",
-              model = "anthropic/claude-sonnet-4.5",
+              model = "deepseek/deepseek-v4.1-flash-1017",
             },
           },
           cmd = {
             adapter = {
               name = "openrouter",
-              model = "openai/gpt-4.1-mini",
+              model = "deepseek/deepseek-v4.1-flash-1017",
             },
           },
         },
         adapters = {
           http = {
-            -- Default to OpenRouter for everything. Switch models on the fly in
-            -- the chat buffer (the adapter auto-fetches OpenRouter's model list).
-            -- Useful slugs: anthropic/claude-sonnet-4.5, anthropic/claude-opus-4.1,
-            -- openai/gpt-4.1, openai/gpt-4.1-mini, deepseek/deepseek-chat,
-            -- deepseek/deepseek-r1
             openrouter = function()
-              return require("codecompanion.adapters").extend("openai_compatible", {
-                env = {
-                  url = "https://openrouter.ai/api",
-                  api_key = "OPENROUTER_API_KEY",
-                  chat_url = "/v1/chat/completions",
-                  models_endpoint = "/v1/models",
-                },
+              return require("codecompanion.adapters").extend("openrouter", {
                 schema = {
                   model = {
-                    default = "anthropic/claude-sonnet-4.5",
+                    default = "deepseek/deepseek-v4.1-flash-1017",
                   },
                 },
               })
             end,
           },
-          -- ACP agents: open with `:CodeCompanionChat adapter=opencode` or
-          -- via the <leader>ao keymap.
           acp = {
-            -- OpenCode CLI (`/usr/bin/opencode`) works out of the box.
             opencode = function()
               return require("codecompanion.adapters").extend("opencode", {})
+            end,
+            codex = function()
+              return require("codecompanion.adapters.acp").extend("codex", {
+                commands = { default = { "npx", "-y", "@agentclientprotocol/codex-acp" } },
+                defaults = { auth_method = "chat-gpt" },
+              })
+            end,
+            pi = function()
+              local adapter = require("codecompanion.adapters.acp").extend("codex", {
+                name = "pi",
+                formatted_name = "Pi",
+                commands = { default = { "npx", "-y", "pi-acp" } },
+              })
+              adapter.env = nil
+              adapter.defaults.auth_method = nil
+              return adapter
+            end,
+            antigravity = function()
+              local adapter = require("codecompanion.adapters.acp").extend("codex", {
+                name = "antigravity",
+                formatted_name = "Antigravity",
+                commands = { default = { "agy", "acp" } },
+              })
+              adapter.env = nil
+              adapter.defaults.auth_method = nil
+              return adapter
             end,
           },
         },
@@ -342,11 +305,6 @@ return {
   },
 },
 
-  -- AMP code
-  {
-  "sourcegraph/amp.nvim",
-  branch = "main",
-  lazy = false,
-  opts = { auto_start = true, log_level = "info" },
-},
+-- herdr-nvim plugin
+{ "ChmaraX/herdr-nvim", opts = {} }
 }
