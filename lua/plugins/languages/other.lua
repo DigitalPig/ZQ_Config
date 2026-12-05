@@ -30,7 +30,6 @@ return {
   },
 
   -- Julia support (temporarily disabled due to LaTeX function conflicts)
-  -- Use julials LSP + cmp-latex-symbols for Julia development instead
   {
     "JuliaEditorSupport/julia-vim",
     enabled = false,

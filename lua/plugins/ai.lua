@@ -2,16 +2,15 @@ return {
   -- Pi coding agent bridge
   {
     "carderne/pi-nvim",
-    config = function()
-      require("pi-nvim").setup({
-        set_default_keymaps = false,
-      })
-      vim.keymap.set("n", "<leader>pp", ":Pi<CR>")
-      vim.keymap.set("n", "<leader>pf", ":PiSendFile<CR>")
-      vim.keymap.set("v", "<leader>ps", ":PiSendSelection<CR>")
-      vim.keymap.set("n", "<leader>pb", ":PiSendBuffer<CR>")
-      vim.keymap.set("n", "<leader>pi", ":PiPing<CR>")
-    end,
+    cmd = { "Pi", "PiSend", "PiSendFile", "PiSendSelection", "PiSendBuffer", "PiPing", "PiSessions" },
+    opts = { set_default_keymaps = false },
+    keys = {
+      { "<leader>pp", "<cmd>Pi<cr>", desc = "Open Pi" },
+      { "<leader>pf", "<cmd>PiSendFile<cr>", desc = "Send file to Pi" },
+      { "<leader>ps", ":PiSendSelection<cr>", mode = "x", desc = "Send selection to Pi" },
+      { "<leader>pb", "<cmd>PiSendBuffer<cr>", desc = "Send buffer to Pi" },
+      { "<leader>pi", "<cmd>PiPing<cr>", desc = "Ping Pi" },
+    },
   },
   -- Codex CLI integration
   {
@@ -77,6 +76,10 @@ return {
   -- OpenCode.nvim (AI coding assistant)
   {
     "sudo-tee/opencode.nvim",
+    cmd = "Opencode",
+    keys = {
+      { "<leader>og", mode = { "n", "v" }, desc = "Toggle Opencode window" },
+    },
     config = function()
       require("opencode").setup({
         preferred_completion = 'nvim-cmp',
@@ -120,11 +123,16 @@ return {
   -- Code Companion (AI assistant)
   {
     "olimorris/codecompanion.nvim",
+    cmd = {
+      "CodeCompanion", "CodeCompanionChat", "CodeCompanionActions",
+      "CodeCompanionCodeReview", "CodeCompanionCmd", "CodeCompanionCLI",
+    },
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter",
       "hrsh7th/nvim-cmp",
       "nvim-telescope/telescope.nvim",
+      "ravitemer/mcphub.nvim",
     },
     keys = {
       { "<leader>a", "", desc = "AI/CodeCompanion", mode = { "n", "v" } },
@@ -140,13 +148,19 @@ return {
       { "<leader>ad", "<cmd>CodeCompanionChat adapter=codex<cr>", desc = "Chat: Codex (ACP)" },
       { "<leader>ap", "<cmd>CodeCompanionChat adapter=pi<cr>", desc = "Chat: Pi (ACP)" },
       { "<leader>ag", "<cmd>CodeCompanionChat adapter=antigravity<cr>", desc = "Chat: Antigravity (ACP)" },
-      -- MCP
-      { "<leader>am", "<cmd>MCPHub<cr>", desc = "Open MCP Hub" },
     },
     config = function()
-      -- MCP servers are provided via mcphub.nvim's `codecompanion` extension
-      -- (see the mcphub spec below), so no native `mcp` config is needed here.
       require("codecompanion").setup({
+        extensions = {
+          mcphub = {
+            callback = "mcphub.extensions.codecompanion",
+            opts = {
+              show_result_in_chat = true,
+              make_vars = true,
+              make_slash_commands = true,
+            },
+          },
+        },
         interactions = {
           chat = {
             adapter = {
@@ -185,7 +199,7 @@ return {
             end,
             codex = function()
               return require("codecompanion.adapters.acp").extend("codex", {
-                commands = { default = { "npx", "-y", "@agentclientprotocol/codex-acp" } },
+                commands = { default = { "npx", "-y", "@agentclientprotocol/codex-acp@2.12.1" } },
                 defaults = { auth_method = "chat-gpt" },
               })
             end,
@@ -193,7 +207,7 @@ return {
               local adapter = require("codecompanion.adapters.acp").extend("codex", {
                 name = "pi",
                 formatted_name = "Pi",
-                commands = { default = { "npx", "-y", "pi-acp" } },
+                commands = { default = { "npx", "-y", "pi-acp@0.0.35" } },
               })
               adapter.env = nil
               adapter.defaults.auth_method = nil
@@ -218,29 +232,20 @@ return {
   -- MCP Hub (Model Context Protocol Hub)
   {
     "ravitemer/mcphub.nvim",
+    cmd = "MCPHub",
+    keys = {
+      { "<leader>am", "<cmd>MCPHub<cr>", desc = "Open MCP Hub" },
+    },
     dependencies = {
       "nvim-lua/plenary.nvim",
     },
     build = "npm install -g mcp-hub@latest",
-    config = function()
-      require("mcphub").setup({
-            system_prompt = function()
-        local hub = require("mcphub").get_hub_instance()
-        return hub and hub:get_active_servers_prompt() or ""
-        end,
-    extensions = {
-        codecompanion = {
-            show_result_in_chat = true, -- show MCP tool results in the chat buffer
-            make_vars = true,           -- make MCP resources available as #variables
-            make_slash_commands = true, -- make /slash commands from MCP server prompts
-        }
-    }
-      })
-    end,
+    opts = {},
   },
 
   {
   "folke/sidekick.nvim",
+  cmd = "Sidekick",
   opts = {
     -- add any options here
     cli = {

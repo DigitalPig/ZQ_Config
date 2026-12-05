@@ -37,8 +37,9 @@ vim.opt.splitright = true
 
 -- Backup and undo
 vim.opt.backup = false
-vim.opt.writebackup = false
-vim.opt.swapfile = false
+vim.opt.writebackup = true
+vim.opt.backupdir:remove(".")
+vim.opt.swapfile = true
 vim.opt.undofile = true
 
 -- Completion

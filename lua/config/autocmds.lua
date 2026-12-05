@@ -53,17 +53,24 @@ autocmd("VimResized", {
   end,
 })
 
--- Database completion setup for SQL files
-autocmd("FileType", {
-  pattern = { "sql", "mysql", "plsql" },
-  callback = function()
-    local cmp = require("cmp")
-    cmp.setup.buffer({
-      sources = {
-        { name = "vim-dadbod-completion" },
-        { name = "buffer" },
-      },
-    })
+autocmd("LspAttach", {
+  group = augroup("LspKeymaps", { clear = true }),
+  callback = function(event)
+    local bufnr = event.buf
+    local opts = { buffer = bufnr, silent = true }
+    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
+    vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
+    vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { buffer = bufnr, desc = "Rename symbol" })
+    vim.keymap.set("n", "gca", vim.lsp.buf.code_action, opts)
+
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if client and client:supports_method("textDocument/inlayHint", bufnr) then
+      vim.keymap.set("n", "<space>ih", function()
+        local filter = { bufnr = bufnr }
+        vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+      end, { buffer = bufnr, desc = "Toggle inlay hints" })
+    end
   end,
 })
 

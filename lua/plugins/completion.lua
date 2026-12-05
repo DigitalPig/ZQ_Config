@@ -10,7 +10,7 @@ return {
       "saadparwaiz1/cmp_luasnip",
       "L3MON4D3/LuaSnip",
       "rafamadriz/friendly-snippets",
-      --"kristijanhusak/vim-dadbod-completion", -- Added for database completion
+      "kristijanhusak/vim-dadbod-completion",
     },
     config = function()
       local cmp = require("cmp")
@@ -63,7 +63,6 @@ return {
           { name = "latex_symbols" },
           { name = "buffer" },
           { name = "path" },
-          { name = "vim-dadbod-completion" }, -- Database completion
         },
         formatting = {
           fields = { "kind", "abbr", "menu" },
@@ -112,6 +111,13 @@ return {
         },
         experimental = {
           ghost_text = false,
+        },
+      })
+
+      cmp.setup.filetype({ "sql", "mysql", "plsql" }, {
+        sources = {
+          { name = "vim-dadbod-completion" },
+          { name = "buffer" },
         },
       })
 

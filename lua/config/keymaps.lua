@@ -46,8 +46,8 @@ keymap("n", "<Esc>", ":nohlsearch<CR>", opts)
 
 -- Diagnostics
 keymap('n', '<space>e', vim.diagnostic.open_float, opts)
-keymap('n', '[d', vim.diagnostic.goto_prev, opts)
-keymap('n', ']d', vim.diagnostic.goto_next, opts)
+keymap("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
+keymap("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
 keymap('n', '<space>q', vim.diagnostic.setloclist, opts)
 
 -- Better paste
@@ -69,7 +69,7 @@ keymap("n", "<leader>fD", function()
     prompt = "CD> ",
     actions = {
       ["default"] = function(selected)
-        vim.cmd("cd " .. selected[1])
+        vim.api.nvim_set_current_dir(selected[1])
       end,
     },
   })
@@ -92,15 +92,6 @@ keymap("n", "<leader>dr", function() require('dap').repl.open() end, opts)
 -- Visual mode DAP
 keymap("v", "<leader>ds", "<ESC>:lua require('dap-python').debug_selection()<CR>", opts)
 
--- LeetCode keymaps
-keymap("n", "<leader>ll", ":LeetCodeList<cr>", opts)
-keymap("n", "<leader>lt", ":LeetCodeTest<cr>", opts)
-keymap("n", "<leader>ls", ":LeetCodeSubmit<cr>", opts)
-keymap("n", "<leader>li", ":LeetCodeSignIn<cr>", opts)
-
--- SQL keymaps (from nvimrc diff)
--- keymap('n', '<leader>bq', ':normal vip<CR><PLUG>(DBUI_ExecuteQuery)', { buffer = true, desc = "run query under cursor (mnemonic: Go)" })
-
 -- Formatting keymap
 keymap("n", "<leader>fm", function()
   require("conform").format({ async = true, lsp_format = "fallback" })
@@ -108,7 +99,6 @@ end, { desc = "Format file" })
 
 -- CodeCompanion keymaps (from nvimrc diff)
 keymap({ "n", "v" }, "<leader>ck", "<cmd>CodeCompanionActions<cr>", opts)
-keymap({ "n", "v" }, "<leader>cc", "<cmd>CodeCompanionChat Toggle<cr>", opts)
 keymap("v", "ak", "<cmd>CodeCompanionChat Add<cr>", opts)
 
 -- Git blame and navigation keymaps (gitsigns)

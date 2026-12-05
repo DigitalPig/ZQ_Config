@@ -12,6 +12,7 @@ return {
       "rouge8/neotest-rust",
       "nvim-neotest/neotest-plenary",
       "nvim-neotest/neotest-vim-test",
+      "vim-test/vim-test",
     },
     config = function()
       require("neotest").setup({
@@ -29,7 +30,7 @@ return {
           },
           require("neotest-plenary"),
           require("neotest-vim-test")({
-            ignore_file_types = { "python", "vim", "lua" },
+            ignore_file_types = { "python", "rust", "vim", "lua" },
           }),
         },
         discovery = {
@@ -207,6 +208,10 @@ return {
   -- Coverage display
   {
     "andythigpen/nvim-coverage",
+    cmd = {
+      "CoverageLoad", "CoverageLoadLcov", "CoverageShow", "CoverageHide",
+      "CoverageToggle", "CoverageClear", "CoverageSummary",
+    },
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       require("coverage").setup({
