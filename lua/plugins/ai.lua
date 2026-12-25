@@ -150,7 +150,22 @@ return {
       { "<leader>ag", "<cmd>CodeCompanionChat adapter=antigravity<cr>", desc = "Chat: Antigravity (ACP)" },
     },
     config = function()
+      local function project_rules()
+        local file = vim.api.nvim_buf_get_name(0)
+        local start = file ~= "" and vim.fs.dirname(file) or vim.fn.getcwd()
+        local path = vim.fs.find("AGENTS.md", { path = start, upward = true, type = "file" })[1]
+        require("codecompanion.config").rules.project.files = path and { path } or {}
+        return "project"
+      end
+
       require("codecompanion").setup({
+        rules = {
+          project = { description = "Nearest AGENTS.md", files = {} },
+          opts = {
+            chat = { autoload = project_rules },
+            inline = { autoload = project_rules },
+          },
+        },
         extensions = {
           mcphub = {
             callback = "mcphub.extensions.codecompanion",
@@ -165,19 +180,19 @@ return {
           chat = {
             adapter = {
               name = "openrouter",
-              model = "deepseek/deepseek-v4.1-flash-1017",
+              model = "~deepseek/deepseek-flash-latest",
             },
           },
           inline = {
             adapter = {
               name = "openrouter",
-              model = "deepseek/deepseek-v4.1-flash-1017",
+              model = "~deepseek/deepseek-flash-latest",
             },
           },
           cmd = {
             adapter = {
               name = "openrouter",
-              model = "deepseek/deepseek-v4.1-flash-1017",
+              model = "~deepseek/deepseek-flash-latest",
             },
           },
         },
@@ -187,7 +202,7 @@ return {
               return require("codecompanion.adapters").extend("openrouter", {
                 schema = {
                   model = {
-                    default = "deepseek/deepseek-v4.1-flash-1017",
+                    default = "~deepseek/deepseek-flash-latest",
                   },
                 },
               })
