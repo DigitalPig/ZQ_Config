@@ -309,7 +309,4 @@ return {
     },
   },
 },
-
--- herdr-nvim plugin
-{ "ChmaraX/herdr-nvim", opts = {} }
 }

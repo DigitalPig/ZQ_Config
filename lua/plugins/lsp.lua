@@ -76,10 +76,13 @@ return {
         "tsx", "typescript", "vim", "vimdoc", "yaml", "rust", "julia", "r", "latex",
       })
 
-      -- Enable treesitter highlighting for all filetypes
+      -- Leave built-in syntax enabled when no highlighting query is available.
       vim.api.nvim_create_autocmd("FileType", {
         callback = function()
-          pcall(vim.treesitter.start)
+          local lang = vim.treesitter.language.get_lang(vim.bo.filetype) or vim.bo.filetype
+          if vim.treesitter.query.get(lang, "highlights") then
+            pcall(vim.treesitter.start)
+          end
         end,
       })
 
